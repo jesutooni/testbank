@@ -1,4 +1,4 @@
-const EXTERNAL_API = 'https://testbank-one.vercel.app/api'
+import { EXTERNAL_API } from '~/shared/utils/constants'
 
 export default defineEventHandler(async (event) => {
     const authHeader = getHeader(event, 'Authorization')

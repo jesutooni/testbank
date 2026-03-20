@@ -56,9 +56,9 @@ const transactions = ref<Transaction[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const fetchTransactions = async (token: string) => {
+const fetchTransactions = async () => {
   try {
-    transactions.value = await getTransactions(token)
+    transactions.value = await getTransactions()
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to fetch transactions'
   } finally {
@@ -67,9 +67,6 @@ const fetchTransactions = async (token: string) => {
 }
 
 onMounted(() => {
-  const token = activeSessionStore.activeUser?.accessToken
-  if (token) {
-    fetchTransactions(token)
-  }
+  fetchTransactions()
 })
 </script>
