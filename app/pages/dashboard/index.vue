@@ -165,18 +165,23 @@ const recentTransactions = ref< Array<{ id: string; amount: number; toAccount: s
 const loading = ref(true)
 const accountError = ref<string | null>(null)
 
-onMounted(async () => {
+const fetchAccountDetails = async (token: string) => {
+  try {
+    const details = await getAccountDetails(token)
+    accountBalance.value = details.balance
+    accountNumber.value = details.accountNumber
+  } catch {
+    accountError.value = 'Unable to load account details'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
   const token = activeSessionStore.activeUser?.accessToken
   if (token) {
-    try {
-      const details = await getAccountDetails(token)
-      accountBalance.value = details.balance
-      accountNumber.value = details.accountNumber
-    } catch {
-      accountError.value = 'Unable to load account details'
-    }
+    fetchAccountDetails(token)
   }
-  loading.value = false
 })
 
 function formatCurrency(amount: number) {
