@@ -1,0 +1,1 @@
+export const EXTERNAL_API = 'https://testbank-staging.vercel.app/api'

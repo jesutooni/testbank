@@ -1,14 +1,15 @@
-const EXTERNAL_API = 'https://testbank-one.vercel.app/api'
+import { EXTERNAL_API } from '~/shared/utils/constants'
+import type { LoginResponse } from '~/shared/types/auth'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{ username: string; password: string }>(event)
 
   try {
-    const response = await $fetch<{ accessToken: string; hasPin: boolean } | { error: boolean; message: string }>(
+    const response = await $fetch<LoginResponse | { error: boolean; message: string }>(
       `${EXTERNAL_API}/login`,
       {
         method: 'POST',
-        body: { username: body.username, password: body.password },
+        body,
         headers: { 'Content-Type': 'application/json' },
       }
     )
