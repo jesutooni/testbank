@@ -168,9 +168,9 @@ const loading = ref(true)
 const transactionsLoading = ref(true)
 const accountError = ref<string | null>(null)
 
-const fetchAccountDetails = async (token: string) => {
+const fetchAccountDetails = async () => {
   try {
-    const details = await getAccountDetails(token)
+    const details = await getAccountDetails()
     accountBalance.value = details.balance
     accountNumber.value = details.accountNumber
   } catch {
@@ -180,9 +180,9 @@ const fetchAccountDetails = async (token: string) => {
   }
 }
 
-const fetchRecentTransactions = async (token: string) => {
+const fetchRecentTransactions = async () => {
   try {
-    const transactions = await getTransactions(token)
+    const transactions = await getTransactions()
     recentTransactions.value = transactions.slice(0, 5)
   } catch {
     recentTransactions.value = []
@@ -192,10 +192,7 @@ const fetchRecentTransactions = async (token: string) => {
 }
 
 onMounted(() => {
-  const token = activeSessionStore.activeUser?.accessToken
-  if (token) {
-    fetchAccountDetails(token)
-    fetchRecentTransactions(token)
-  }
+  fetchAccountDetails()
+  fetchRecentTransactions()
 })
 </script>

@@ -8,6 +8,10 @@ export const useActiveSessionStore = defineStore('active-session', {
   actions: {
     setUser(user: User | null) {
       this.activeUser = user
+
+      useSessionStorage().set('accessToken', user?.accessToken || '')
+      useSessionStorage().set('accessTokenExpiresAt', user?.accessTokenExpiresAt.toString() || '')
+      useSessionStorage().set('refreshToken', user?.refreshToken || '')
     },
     logout() {
       this.activeUser = null

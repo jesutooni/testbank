@@ -1,13 +1,10 @@
+import type { LoginResponse, RefreshResponse } from '~/shared/types/auth'
+
 const API_BASE = 'https://testbank-one.vercel.app/api'
 
 export interface LoginPayload {
   username: string
   password: string
-}
-
-export interface LoginResponse {
-  accessToken: string
-  hasPin: boolean
 }
 
 export interface AccountDetails {
@@ -24,6 +21,79 @@ export interface Transaction {
 }
 
 export function useApi() {
+  const activeSessionStore = useActiveSessionStore()
+
+  const accessToken = useSessionStorage().get('accessToken')
+  const accessTokenExpiresAt = useSessionStorage().get('accessTokenExpiresAt')
+  const refreshToken = useSessionStorage().get('refreshToken')
+
+
+  const isAccessTokenExpired = () => {
+    if (accessTokenExpiresAt) {
+      return Number(accessTokenExpiresAt) - 270000 < Date.now()
+    }
+    return true
+  }
+
+  let refreshPromise: Promise<void> | null = null
+
+  const refreshAccessToken = async () => {
+    if (refreshPromise) {
+      return refreshPromise
+    }
+
+    refreshPromise = (async () => {
+      try {
+        const res = await $fetch<RefreshResponse>('/api/auth/refresh', {
+          method: 'POST',
+          body: { refreshToken }
+        })
+
+        useSessionStorage().set('accessToken', res.accessToken)
+        useSessionStorage().set('accessTokenExpiresAt', res.accessTokenExpiresAt.toString())
+    
+      } catch (error) {
+        // handle logout
+        activeSessionStore.logout()
+        navigateTo('/login')
+        return Promise.reject(error)
+      } finally {
+        refreshPromise = null
+      }
+    })()
+    return refreshPromise
+  }
+
+  const apiFetch = async <T>(url: string, options?: any) => {
+    if (isAccessTokenExpired()) {
+     await refreshAccessToken()
+    }
+
+    try {
+      return await $fetch<T>(url, {
+        ...options,
+        headers: {
+          ...(options?.headers || {}),
+          Authorization: `Bearer ${accessToken}`
+        }
+      })
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        await refreshAccessToken()
+
+        return await $fetch<T>(url, {
+          ...options,
+          headers: {
+            ...(options.headers || {}),
+            Authorization: `Bearer ${accessToken}`
+          }
+        })
+      }
+      throw err
+    }
+  }
+
+
   async function login(payload: LoginPayload): Promise<LoginResponse> {
     const response = await $fetch<LoginResponse | { error: boolean; message: string }>(
       '/api/auth/login',
@@ -41,16 +111,12 @@ export function useApi() {
     return response as LoginResponse
   }
 
-  async function getAccountDetails(accessToken: string): Promise<AccountDetails> {
-    return $fetch<AccountDetails>('/api/account/get-details', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
+  async function getAccountDetails(): Promise<AccountDetails> {
+    return apiFetch<AccountDetails>('/api/account/get-details')
   }
 
-  async function getTransactions(accessToken: string): Promise<Transaction[]> {
-    return $fetch<Transaction[]>('/api/transactions/get-transactions', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
+  async function getTransactions(): Promise<Transaction[]> {
+    return apiFetch<Transaction[]>('/api/transactions/get-transactions')
   }
 
   return {
