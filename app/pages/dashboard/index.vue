@@ -93,7 +93,7 @@
         </div>
       </template>
 
-      <div v-if="loading" class="space-y-4">
+      <div v-if="transactionsLoading" class="space-y-4">
         <USkeleton v-for="i in 3" :key="i" class="h-16 w-full" />
       </div>
       <div v-else-if="recentTransactions.length === 0" class="py-12 text-center">
@@ -157,33 +157,45 @@
 
 <script setup lang="ts">
 const activeSessionStore = useActiveSessionStore()
-const { baseUrl, getAccountDetails } = useApi()
+const { baseUrl, getAccountDetails, getTransactions } = useApi()
+
+import { formatCurrency, formatDate } from '~/shared/utils/format'
 
 const accountBalance = ref(0)
 const accountNumber = ref('••••••••••')
 const recentTransactions = ref< Array<{ id: string; amount: number; toAccount: string; date: string; type: 'credit' | 'debit' }> >([])
 const loading = ref(true)
+const transactionsLoading = ref(true)
 const accountError = ref<string | null>(null)
 
-onMounted(async () => {
+const fetchAccountDetails = async (token: string) => {
+  try {
+    const details = await getAccountDetails(token)
+    accountBalance.value = details.balance
+    accountNumber.value = details.accountNumber
+  } catch {
+    accountError.value = 'Unable to load account details'
+  } finally {
+    loading.value = false
+  }
+}
+
+const fetchRecentTransactions = async (token: string) => {
+  try {
+    const transactions = await getTransactions(token)
+    recentTransactions.value = transactions.slice(0, 5)
+  } catch {
+    recentTransactions.value = []
+  } finally {
+    transactionsLoading.value = false
+  }
+}
+
+onMounted(() => {
   const token = activeSessionStore.activeUser?.accessToken
   if (token) {
-    try {
-      const details = await getAccountDetails(token)
-      accountBalance.value = details.balance
-      accountNumber.value = details.accountNumber
-    } catch {
-      accountError.value = 'Unable to load account details'
-    }
+    fetchAccountDetails(token)
+    fetchRecentTransactions(token)
   }
-  loading.value = false
 })
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 2,}).format(amount)
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric'})
-}
 </script>

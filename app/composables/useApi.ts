@@ -15,6 +15,14 @@ export interface AccountDetails {
   balance: number
 }
 
+export interface Transaction {
+  id: string,
+  amount: number,
+  toAccount: string,
+  date: string,
+  type: 'debit' | 'credit'
+}
+
 export function useApi() {
   async function login(payload: LoginPayload): Promise<LoginResponse> {
     const response = await $fetch<LoginResponse | { error: boolean; message: string }>(
@@ -39,9 +47,16 @@ export function useApi() {
     })
   }
 
+  async function getTransactions(accessToken: string): Promise<Transaction[]> {
+    return $fetch<Transaction[]>('/api/transactions/get-transactions', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+  }
+
   return {
     login,
     getAccountDetails,
+    getTransactions,
     baseUrl: API_BASE,
   }
 }
