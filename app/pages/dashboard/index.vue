@@ -163,62 +163,7 @@ import { formatCurrency, formatDate } from '~/shared/utils/format'
 
 const accountBalance = ref(0)
 const accountNumber = ref('••••••••••')
-const recentTransactions = ref< Array<{ id: string; amount: number; toAccount: string; date: string; type: 'credit' | 'debit' }> >([ {
-    id: "tx001",
-    amount: 5000,
-    toAccount: "ACC123456",
-    date: "2026-03-01T10:15:00Z",
-    type: "debit"
-  },
-  {
-    id: "tx002",
-    amount: 12000,
-    toAccount: "ACC789012",
-    date: "2026-03-02T14:30:00Z",
-    type: "credit"
-  },
-  {
-    id: "tx003",
-    amount: 7500,
-    toAccount: "ACC345678",
-    date: "2026-03-03T09:45:00Z",
-    type: "debit"
-  },
-  {
-    id: "tx004",
-    amount: 20000,
-    toAccount: "ACC901234",
-    date: "2026-03-04T16:20:00Z",
-    type: "credit"
-  },
-  {
-    id: "tx005",
-    amount: 3000,
-    toAccount: "ACC567890",
-    date: "2026-03-05T11:10:00Z",
-    type: "debit"
-  },
-  {
-    id: "tx006",
-    amount: 15000,
-    toAccount: "ACC112233",
-    date: "2026-03-06T08:55:00Z",
-    type: "credit"
-  },
-  {
-    id: "tx007",
-    amount: 9800,
-    toAccount: "ACC445566",
-    date: "2026-03-07T13:40:00Z",
-    type: "debit"
-  },
-  {
-    id: "tx008",
-    amount: 22000,
-    toAccount: "ACC778899",
-    date: "2026-03-08T17:25:00Z",
-    type: "credit"
-  }])
+const recentTransactions = ref< Array<{ id: string; amount: number; toAccount: string; date: string; type: 'credit' | 'debit' }> >([])
 const loading = ref(true)
 const transactionsLoading = ref(true)
 const accountError = ref<string | null>(null)
