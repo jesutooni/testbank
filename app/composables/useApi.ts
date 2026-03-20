@@ -30,7 +30,7 @@ export function useApi() {
 
   const isAccessTokenExpired = () => {
     if (accessTokenExpiresAt) {
-      return Number(accessTokenExpiresAt) - 270000 < Date.now()
+      return Number(accessTokenExpiresAt) - 30000 < Date.now()
     }
     return true
   }
