@@ -50,6 +50,8 @@
 const activeSessionStore = useActiveSessionStore()
 const { getTransactions } = useApi()
 
+import { formatCurrency, formatDate } from '~/shared/utils/format'
+
 const transactions = ref<Transaction[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -70,12 +72,4 @@ onMounted(() => {
     fetchTransactions(token)
   }
 })
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 2,}).format(amount)
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric'})
-}
 </script>

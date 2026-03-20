@@ -159,6 +159,8 @@
 const activeSessionStore = useActiveSessionStore()
 const { baseUrl, getAccountDetails, getTransactions } = useApi()
 
+import { formatCurrency, formatDate } from '~/shared/utils/format'
+
 const accountBalance = ref(0)
 const accountNumber = ref('••••••••••')
 const recentTransactions = ref< Array<{ id: string; amount: number; toAccount: string; date: string; type: 'credit' | 'debit' }> >([ {
@@ -251,12 +253,4 @@ onMounted(() => {
     fetchRecentTransactions(token)
   }
 })
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 2,}).format(amount)
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric'})
-}
 </script>
