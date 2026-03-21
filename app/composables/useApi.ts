@@ -1,8 +1,9 @@
 import type { LoginResponse, LoginPayload, RefreshResponse } from '~/shared/types/auth'
 import type { TransferPayload, TransferResponse, Transaction } from '~/shared/types/transactions'
 import type { AccountDetails } from '~/shared/types/account'
+import { EXTERNAL_API } from '~/shared/utils/constants'
 
-const API_BASE = 'https://testbank-one.vercel.app/api'
+const API_BASE = EXTERNAL_API
 
 export function useApi() {
   const activeSessionStore = useActiveSessionStore()
