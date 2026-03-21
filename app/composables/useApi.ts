@@ -1,25 +1,8 @@
-import type { LoginResponse, RefreshResponse } from '~/shared/types/auth'
-import type { TransferPayload, TransferResponse } from '~/shared/types/transactions'
+import type { LoginResponse, LoginPayload, RefreshResponse } from '~/shared/types/auth'
+import type { TransferPayload, TransferResponse, Transaction } from '~/shared/types/transactions'
+import type { AccountDetails } from '~/shared/types/account'
 
 const API_BASE = 'https://testbank-one.vercel.app/api'
-
-export interface LoginPayload {
-  username: string
-  password: string
-}
-
-export interface AccountDetails {
-  accountNumber: string
-  balance: number
-}
-
-export interface Transaction {
-  id: string,
-  amount: number,
-  toAccount: string,
-  date: string,
-  type: 'debit' | 'credit'
-}
 
 export function useApi() {
   const activeSessionStore = useActiveSessionStore()
