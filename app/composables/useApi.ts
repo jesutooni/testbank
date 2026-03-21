@@ -1,4 +1,5 @@
 import type { LoginResponse, RefreshResponse } from '~/shared/types/auth'
+import type { TransferPayload, TransferResponse } from '~/shared/types/transactions'
 
 const API_BASE = 'https://testbank-one.vercel.app/api'
 
@@ -23,7 +24,6 @@ export interface Transaction {
 export function useApi() {
   const activeSessionStore = useActiveSessionStore()
 
-  const accessToken = useSessionStorage().get('accessToken')
   const accessTokenExpiresAt = useSessionStorage().get('accessTokenExpiresAt')
   const refreshToken = useSessionStorage().get('refreshToken')
 
@@ -51,9 +51,8 @@ export function useApi() {
 
         useSessionStorage().set('accessToken', res.accessToken)
         useSessionStorage().set('accessTokenExpiresAt', res.accessTokenExpiresAt.toString())
-    
+
       } catch (error) {
-        // handle logout
         activeSessionStore.logout()
         navigateTo('/login')
         return Promise.reject(error)
@@ -66,8 +65,9 @@ export function useApi() {
 
   const apiFetch = async <T>(url: string, options?: any) => {
     if (isAccessTokenExpired()) {
-     await refreshAccessToken()
+      await refreshAccessToken()
     }
+    const accessToken = useSessionStorage().get('accessToken')
 
     try {
       return await $fetch<T>(url, {
@@ -119,10 +119,26 @@ export function useApi() {
     return apiFetch<Transaction[]>('/api/transactions/get-transactions')
   }
 
+  async function setTransactionPin(payload: { pin: string }): Promise<{ error: boolean; message: string }> {
+    return apiFetch<{ error: boolean; message: string }>('/api/security/set-transaction-pin', {
+      method: 'POST',
+      body: payload,
+    })
+  }
+
+  async function fundTransfer(payload: TransferPayload): Promise<TransferResponse> {
+    return apiFetch<TransferResponse>('/api/transactions/transfer', {
+      method: 'POST',
+      body: payload,
+    })
+  }
+
   return {
     login,
     getAccountDetails,
     getTransactions,
+    setTransactionPin,
+    fundTransfer,
     baseUrl: API_BASE,
   }
 }
