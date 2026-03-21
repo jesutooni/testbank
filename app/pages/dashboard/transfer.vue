@@ -137,10 +137,10 @@ const activeUser = computed(() => sessionStore.activeUser)
 const isPinModalOpen = ref(false)
 
 onMounted(() => {
-  // If the user has loaded and definitely does not have a PIN setup
-  if (activeUser.value && !activeUser.value.hasPin) {
-    isPinModalOpen.value = true
+  if (activeUser.value?.hasPin) {
+    return
   }
+  isPinModalOpen.value = true
 })
 
 // --- MOCK DATA ---
@@ -166,7 +166,7 @@ const beneficiaries: Beneficiary[] = [
   { id: 4, name: 'Emmanuel Olusegun', accountNumber: '2233445566', bank: 'Access Bank' },
   { id: 5, name: 'Tobi Gabriels', accountNumber: '3344556677', bank: 'Polaris Bank' },
   { id: 6, name: 'Chidinma Peter', accountNumber: '4455667788', bank: 'Union Bank' },
-  
+
 ]
 
 // --- PIN SCHEMA ---
