@@ -7,3 +7,11 @@ export interface TransferPayload {
 export interface TransferResponse {
     success: boolean
 }
+
+export interface Transaction {
+  id: string,
+  amount: number,
+  toAccount: string,
+  date: string,
+  type: 'debit' | 'credit'
+}

@@ -1,34 +1,15 @@
-import type { LoginResponse, RefreshResponse } from '~/shared/types/auth'
-import type { TransferPayload, TransferResponse } from '~/shared/types/transactions'
+import type { LoginResponse, LoginPayload, RefreshResponse } from '~/shared/types/auth'
+import type { TransferPayload, TransferResponse, Transaction } from '~/shared/types/transactions'
+import type { AccountDetails } from '~/shared/types/account'
+import { EXTERNAL_API } from '~/shared/utils/constants'
 
-const API_BASE = 'https://testbank-one.vercel.app/api'
-
-export interface LoginPayload {
-  username: string
-  password: string
-}
-
-export interface AccountDetails {
-  accountNumber: string
-  balance: number
-}
-
-export interface Transaction {
-  id: string,
-  amount: number,
-  toAccount: string,
-  date: string,
-  type: 'debit' | 'credit'
-}
+const API_BASE = EXTERNAL_API
 
 export function useApi() {
   const activeSessionStore = useActiveSessionStore()
 
-  const accessTokenExpiresAt = useSessionStorage().get('accessTokenExpiresAt')
-  const refreshToken = useSessionStorage().get('refreshToken')
-
-
   const isAccessTokenExpired = () => {
+    const accessTokenExpiresAt = useSessionStorage().get('accessTokenExpiresAt')
     if (accessTokenExpiresAt) {
       return Number(accessTokenExpiresAt) - 30000 < Date.now()
     }
@@ -44,6 +25,7 @@ export function useApi() {
 
     refreshPromise = (async () => {
       try {
+        const refreshToken = useSessionStorage().get('refreshToken')
         const res = await $fetch<RefreshResponse>('/api/auth/refresh', {
           method: 'POST',
           body: { refreshToken }
@@ -51,7 +33,7 @@ export function useApi() {
 
         useSessionStorage().set('accessToken', res.accessToken)
         useSessionStorage().set('accessTokenExpiresAt', res.accessTokenExpiresAt.toString())
-
+        
       } catch (error) {
         activeSessionStore.logout()
         navigateTo('/login')
@@ -67,7 +49,7 @@ export function useApi() {
     if (isAccessTokenExpired()) {
       await refreshAccessToken()
     }
-    const accessToken = useSessionStorage().get('accessToken')
+    let accessToken = useSessionStorage().get('accessToken')
 
     try {
       return await $fetch<T>(url, {
@@ -80,6 +62,7 @@ export function useApi() {
     } catch (err: any) {
       if (err?.response?.status === 401) {
         await refreshAccessToken()
+        accessToken = useSessionStorage().get('accessToken')
 
         return await $fetch<T>(url, {
           ...options,

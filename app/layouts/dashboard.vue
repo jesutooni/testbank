@@ -41,7 +41,7 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const activeSessionStore = useActiveSessionStore()
 const route = useRoute()
-const navItems: NavigationMenuItem[][] = [
+const navItems = computed<NavigationMenuItem[][]>(() => [
   [
     { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/dashboard', active: route.path === '/dashboard' || route.path === '/dashboard/' },
     { label: 'Transactions', icon: 'i-lucide-arrow-left-right', to: '/dashboard/transactions', active: route.path === '/dashboard/transactions', },
@@ -52,7 +52,7 @@ const navItems: NavigationMenuItem[][] = [
     { label: 'Settings', icon: 'i-lucide-settings', to: '/dashboard/settings', active: route.path === '/dashboard/settings', },
     { label: 'Help', icon: 'i-lucide-help-circle', to: '/dashboard/help', active: route.path === '/dashboard/help', },
   ],
-]
+])
 
 function handleLogout() {
   activeSessionStore.logout()

@@ -14,6 +14,7 @@ export const useActiveSessionStore = defineStore('active-session', {
       useSessionStorage().set('refreshToken', user?.refreshToken || '')
     },
     logout() {
+      useSessionStorage().clear()
       this.activeUser = null
     },
   },
