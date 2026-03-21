@@ -17,9 +17,16 @@ export const useSessionStorage = () => {
         }
     }
 
+    const clear = () => {
+        if (import.meta.client) {
+            sessionStorage.clear()
+        }
+    }
+
     return {
         set,
         get,
-        remove
+        remove,
+        clear
     }
 }
